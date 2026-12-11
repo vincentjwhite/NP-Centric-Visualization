@@ -1,0 +1,36 @@
+# Large datasets, fingerprints, and pickled artifacts
+*.h5
+*.pkl
+*.csv
+*.parquet
+*.npy
+*.npz
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node / React frontend dependencies & build outputs
+np-frontend/node_modules/
+np-frontend/build/
+np-frontend/dist/
+np-frontend/.env
+np-frontend/.env.*
+np-frontend/*.log
+
+# Environment variables, logs, and local secrets
+.env
+.env.*
+*.log
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

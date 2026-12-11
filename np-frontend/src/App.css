@@ -1,0 +1,53 @@
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.app-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: #111111;
+}
+
+.status-overlay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 10;
+    padding: 10px 14px;
+    border-radius: 6px;
+    color: white;
+    background: rgba(0, 0, 0, 0.75);
+    font-family: Arial, sans-serif;
+}
+
+.status-overlay.error {
+    color: #ff8080;
+}
+
+.return-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    padding: 10px 15px;
+    font-size: 16px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: 1px solid white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.return-button:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
