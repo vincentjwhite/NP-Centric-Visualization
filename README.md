@@ -6,7 +6,7 @@ Front-end and back-end scripts used to generate the NP Centric visualization. Th
 
 **If implementing for your own data/dataset, please be sure to review the code and update file paths/database connection parameters at the following points.**
 
-1. **(`api.py`):** Update PostgreSQL connection settings, table/column labels, and paths on your local machine to pre-computed binary buffers, fingerprints, or substructure libraries (all computed in the NP Centric data prep repository.
+1. **(`api.py`):** Update PostgreSQL connection settings, table/column labels, and paths on your local machine to pre-computed binary buffers, fingerprints, or substructure libraries (all computed in the NP Centric data prep repository).
 2. **(`np-frontend/src/api/api.js`):** Direct the API base URL to your active FastAPI server instance.
 3. **Spatial & Rendering Scale (`np-frontend/src/components/`):** Current initial view coordinates, fog/clipping planes (`SpaceLandscape.js`), and point-picking thresholds (`SingletonBillboards.js`) are calibrated to the NP Centric dataset and may need tuning different spaces.
 
@@ -34,11 +34,13 @@ cd <enter base path of the cloned repository>\NP-Centric-Visualization
 
 3. Launch the application:
 ```bash
-python -m uvicorn api:app --reload --host 127.0.0.1 --8000
+python -m uvicorn api:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Terminal 2:
 
+1. Activate npcentric environment:
+   
 ```bash
 conda activate npcentric
 ```
