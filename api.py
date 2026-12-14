@@ -52,11 +52,6 @@ RDLogger.DisableLog('rdApp.*')
 # ============================================================
 # DATABASE CONFIG - EDIT THESE
 # ============================================================
-DB_HOST = "localhost"
-DB_PORT = 5432 # This is the default port for postgreSQL 18, please verify your port number if adapting to your own dataset
-DB_NAME = "database_name" #set to your database name
-DB_USER = "user_name" #set to your username
-DB_PASSWORD = "database_password" #set to your password
 
 DB_HOST = os.getenv("DB_HOST", "localhost")
 DB_PORT = int(os.getenv("DB_PORT", "5432")) # This is the default port for postgreSQL 18, please verify your port number if adapting to your own dataset
