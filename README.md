@@ -18,7 +18,7 @@ If you use this visualization structure or code in your research and found it us
 
 If adapting to your own data, the web app can be launched using two separate terminals.
 
-Terminal 1:
+**Terminal 1:**
 
 1. Activate npcentric environment:
 
@@ -37,7 +37,7 @@ cd <enter base path of the cloned repository>\NP-Centric-Visualization
 python -m uvicorn api:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Terminal 2:
+**Terminal 2:**
 
 1. Activate npcentric environment:
    
