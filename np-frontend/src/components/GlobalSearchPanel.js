@@ -6,6 +6,7 @@ const CustomDropdown = ({ label, name, options, value = [], onChange, labelStyle
     const [searchTerm, setSearchTerm] = useState('');
     const availableOptions = options.filter(opt => !value.includes(opt));
 
+    // Filter the options based on what the user types
     const filteredOptions = availableOptions.filter(opt =>
         opt.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -197,7 +198,7 @@ export default function GlobalSearchPanel({
 
     // --- STYLING ---
     const panelStyle = {
-        position: 'absolute', top: '20px', left: '20px', width: '320px', maxHeight: '90vh',
+        position: 'absolute', top: '20px', left: '20px', width: '320px', maxHeight: 'calc(100% - 100px)',
         backgroundColor: 'rgba(17, 17, 17, 0.9)', color: '#00bfff', borderRadius: '8px',
         zIndex: 1000, border: '1px solid #333', display: 'flex', flexDirection: 'column',
         fontFamily: 'sans-serif'
@@ -210,6 +211,7 @@ export default function GlobalSearchPanel({
     const inputStyle = { width: '100%', padding: '6px', backgroundColor: '#222', border: '1px solid #444', color: 'white', borderRadius: '4px', boxSizing: 'border-box' };
     const rangeContainerStyle = { display: 'flex', gap: '10px' };
 
+    // Helper for rendering Min/Max range inputs with dynamic placeholders
     const renderRange = (label, nameMin, nameMax, boundKey) => (
         <div>
             <label style={labelStyle}>{label}</label>
@@ -234,6 +236,7 @@ export default function GlobalSearchPanel({
         </div>
     );
 
+    // Helper for rendering Searchable Dropdowns with dynamic options
     const renderSearchableDropdown = (label, name) => {
         const options = processedOptions[name] || [];
         return (
@@ -252,7 +255,7 @@ export default function GlobalSearchPanel({
 
     return (
         <div style={panelStyle}>
-            <h3 style={headerStyle}>NP Centric Global Search</h3>
+            <h3 style={headerStyle}>NPCentric Global Search</h3>
             {/* DYNAMIC STATUS INDICATOR */}
             <div style={{
                 padding: '15px 15px 15px 15px',

@@ -1,5 +1,5 @@
 // src/components/SpaceLandscape.js
-import React, {Suspense, useEffect, useMemo, useRef, useState, useCallback} from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { FlyControls, OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import * as THREE from "three";
@@ -54,7 +54,7 @@ function FocusCamera({ focusSphere }) {
 function CompoundCameraFly({ focusedCompound, searchFlyTarget }) {
     const isFlying = useRef(false);
     const targetPos = useRef(new THREE.Vector3());
-    
+
     useEffect(() => {
         if (focusedCompound) {
             targetPos.current.set(
@@ -70,7 +70,7 @@ function CompoundCameraFly({ focusedCompound, searchFlyTarget }) {
             isFlying.current = false;
         }
     }, [focusedCompound, searchFlyTarget]);
-    
+
     useFrame(({ camera }) => {
         if (isFlying.current) {
             const direction = camera.position.clone().sub(targetPos.current).normalize();
@@ -86,9 +86,9 @@ function CompoundCameraFly({ focusedCompound, searchFlyTarget }) {
     return null;
 }
 
-// Initial Camera 
+// Initial Camera
 const INITIAL_CAMERA_POS = [800, -445, -480];
-const INITIAL_CAMERA_TARGET = [60, -80, 250];
+const INITIAL_CAMERA_TARGET = [60, -70, 250];
 
 function InitialCameraSetup({ position, target }) {
     const { camera } = useThree();
@@ -147,6 +147,13 @@ export default function SpaceLandscape({
     const isClusterFocused = focusedClusterId !== null;
     const flyControlsRef = useRef(null);
     const [isUniverseLoading, setIsUniverseLoading] = useState(true);
+    const [canvasReady, setCanvasReady] = useState(false);
+
+    useEffect(() => {
+        const frameId = requestAnimationFrame(() => setCanvasReady(true));
+        return () => cancelAnimationFrame(frameId);
+    }, []);
+
     const isSimilarityActive = Boolean(similaritySpace?.active);
     const activeSearchPoints = isSimilarityActive ? similaritySpace.points : searchResults;
     const isSearchActive = Boolean(
@@ -160,14 +167,14 @@ export default function SpaceLandscape({
         const resetControls = () => {
             if (flyControlsRef.current) {
                 const fc = flyControlsRef.current;
-                fc.mouseStatus = 0; 
+                fc.mouseStatus = 0;
                 fc.moveState = { up: 0, down: 0, left: 0, right: 0, forward: 0, back: 0, pitchUp: 0, pitchDown: 0, yawLeft: 0, yawRight: 0, rollLeft: 0, rollRight: 0 };
                 if (fc.updateMovementVector) fc.updateMovementVector();
                 if (fc.updateRotationVector) fc.updateRotationVector();
             }
         };
         window.addEventListener("mouseup", resetControls);
-        window.addEventListener("blur", resetControls); 
+        window.addEventListener("blur", resetControls);
         return () => {
             window.removeEventListener("mouseup", resetControls);
             window.removeEventListener("blur", resetControls);
@@ -182,7 +189,7 @@ export default function SpaceLandscape({
         try { return getMeshBounds(focusedMesh); }
         catch (e) { return null; }
     }, [focusedMesh]);
-    
+
     const orbitTarget = useMemo(() => {
         if (focusedCompound) {
             return new THREE.Vector3(focusedCompound.x_global, focusedCompound.y_global, focusedCompound.z_global);
@@ -195,118 +202,120 @@ export default function SpaceLandscape({
 
     return (
         <div style={{ width: "100%", height: "100%", position: "relative" }}>
-            <Canvas style={{ width: "100%", height: "100%" }}>
-                <color attach="background" args={["#111111"]} />
-                <CameraTracker onCameraStop={onCameraStop} />
-                <InitialCameraSetup
-                    position={INITIAL_CAMERA_POS}
-                    target={INITIAL_CAMERA_TARGET}
-                />
-                <SimilarityCameraReset resetTrigger={similaritySpace?.sessionId} />
-                <fog attach="fog" args={["#111111", 2000, 15000]} />
-                <ambientLight intensity={0.85} />
-                <directionalLight position={[200, 200, 200]} intensity={0.45} />
-                <PerspectiveCamera
-                    makeDefault
-                    position={INITIAL_CAMERA_POS}
-                    fov={60}
-                    near={0.0001}
-                    far={20000}
-                />
-                
-                {!isClusterFocused ? (
-                    <FlyControls
-                        ref={flyControlsRef}
-                        makeDefault
-                        movementSpeed={25}
-                        rollSpeed={0.5}
-                        dragToLook={true}
+            {canvasReady && (
+                <Canvas style={{ width: "100%", height: "100%" }}>
+                    <color attach="background" args={["#111111"]} />
+                    <CameraTracker onCameraStop={onCameraStop} />
+                    <InitialCameraSetup
+                        position={INITIAL_CAMERA_POS}
+                        target={INITIAL_CAMERA_TARGET}
                     />
-                ) : (
-                    <OrbitControls
+                    <SimilarityCameraReset resetTrigger={similaritySpace?.sessionId} />
+                    <fog attach="fog" args={["#111111", 2000, 15000]} />
+                    <ambientLight intensity={0.85} />
+                    <directionalLight position={[200, 200, 200]} intensity={0.45} />
+                    <PerspectiveCamera
                         makeDefault
-                        target={orbitTarget}
-                        enableDamping={false}
-                        maxDistance={300}
+                        position={INITIAL_CAMERA_POS}
+                        fov={60}
+                        near={0.0001}
+                        far={20000}
                     />
-                )}
-                
-                {focusSphere && <FocusCamera focusSphere={focusSphere} />}
-                <CompoundCameraFly 
+
+                    {!isClusterFocused ? (
+                        <FlyControls
+                            ref={flyControlsRef}
+                            makeDefault
+                            movementSpeed={25}
+                            rollSpeed={0.5}
+                            dragToLook={true}
+                        />
+                    ) : (
+                        <OrbitControls
+                            makeDefault
+                            target={orbitTarget}
+                            enableDamping={false}
+                            maxDistance={300}
+                        />
+                    )}
+
+                    {focusSphere && <FocusCamera focusSphere={focusSphere} />}
+                    <CompoundCameraFly
                         focusedCompound={focusedCompound}
                         searchFlyTarget={searchFlyTarget}
                     />
-                
-                <Suspense fallback={null}>
-                    <GlobalPoints 
+
+                    <Suspense fallback={null}>
+                        <GlobalPoints
                             isFocused={isClusterFocused}
                             searchActive={isSearchActive}
-                    />
+                        />
 
-                    <SingletonBillboards
+                        <SingletonBillboards
                             isFocused={isClusterFocused}
                             onClusterClick={onClusterClick}
                             searchActive={isSearchActive}
-                    />
-                            
-                    <ClusterRenderer
-                        onClusterClick={onClusterClick}
-                        onLoaded={handleUniverseLoaded}
-                        faded={isClusterFocused}
-                        focusedClusterId={focusedClusterId}
-                        searchActive={isSearchActive && !isClusterFocused} 
-                    />
+                        />
 
-                    {!isClusterFocused && activeSearchPoints && activeSearchPoints.length > 0 && (
-                        <GlobalSearchPoints
-                            positions={activeSearchPoints}
-                            onResultClick={onCompoundClick}
+                        <ClusterRenderer
+                            onClusterClick={onClusterClick}
+                            onLoaded={handleUniverseLoaded}
+                            faded={isClusterFocused}
+                            focusedClusterId={focusedClusterId}
+                            searchActive={isSearchActive && !isClusterFocused}
                         />
-                    )}
 
-                    {!isClusterFocused && isSimilarityActive && similaritySpace?.projectedCoord && (
-                        <ProjectedCompoundMarker coord={similaritySpace.projectedCoord} />
-                    )}
+                        {!isClusterFocused && activeSearchPoints && activeSearchPoints.length > 0 && (
+                            <GlobalSearchPoints
+                                positions={activeSearchPoints}
+                                onResultClick={onCompoundClick}
+                            />
+                        )}
 
-                    {/* Tier 1 Mesh for Focused Cluster */}
-                    {isClusterFocused && !focusedMeshLoading && focusedMesh && (
-                        <ClusterMeshes 
-                            meshes={[focusedMesh]} 
-                            onClusterClick={() => {}} 
-                            isWireframe={isWireframe}
-                        />
+                        {!isClusterFocused && isSimilarityActive && similaritySpace?.projectedCoord && (
+                            <ProjectedCompoundMarker coord={similaritySpace.projectedCoord} />
+                        )}
+
+                        {/* Tier 1 Mesh for Focused Cluster */}
+                        {isClusterFocused && !focusedMeshLoading && focusedMesh && (
+                            <ClusterMeshes
+                                meshes={[focusedMesh]}
+                                onClusterClick={() => {}}
+                                isWireframe={isWireframe}
+                            />
+                        )}
+                    </Suspense>
+
+                    {/* Individual Compounds / KnnEdges inside the focused cluster */}
+                    {isClusterFocused && !clusterLoading && clusterData?.results?.length > 0 && (
+                        <>
+                            <CompoundPoints
+                                compounds={clusterData.results}
+                                onCompoundClick={(clickedCompound) => {
+                                    if (onCompoundClick) {
+                                        onCompoundClick(clickedCompound, clusterData.results);
+                                    }
+                                }}
+                                hoveredNeighborId={hoveredNeighborId}
+                                selectedCompound={focusedCompound}
+                                hoveredTrait={hoveredTrait}
+                                selectedTraits={selectedTraits}
+                            />
+                            <KNNEdges
+                                selectedCompound={focusedCompound}
+                                compounds={clusterData.results}
+                                hoveredNeighborId={hoveredNeighborId}
+                            />
+                        </>
                     )}
-                </Suspense>
-                
-                {/* Individual Compounds / KnnEdges inside the focused cluster */}
-                {isClusterFocused && !clusterLoading && clusterData?.results?.length > 0 && (
-                    <>
-                        <CompoundPoints
-                            compounds={clusterData.results}
-                            onCompoundClick={(clickedCompound) => {
-                                if (onCompoundClick) {
-                                    onCompoundClick(clickedCompound, clusterData.results);
-                                }
-                            }}
-                            hoveredNeighborId={hoveredNeighborId}
-                            selectedCompound={focusedCompound}
-                            hoveredTrait={hoveredTrait}
-                            selectedTraits={selectedTraits}
-                        />
-                        <KNNEdges
-                            selectedCompound={focusedCompound}
-                            compounds={clusterData.results}
-                            hoveredNeighborId={hoveredNeighborId}
-                        />
-                    </>
-                )}
-            </Canvas>
+                </Canvas>
+            )}
 
             {/* SEAMLESS LOADING OVERLAY */}
             {isUniverseLoading && (
                 <div style={{
                     position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
-                    backgroundColor: '#111111', color: '#00bfff', 
+                    backgroundColor: '#111111', color: '#00bfff',
                     display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
                     zIndex: 9999, fontFamily: 'sans-serif'
                 }}>

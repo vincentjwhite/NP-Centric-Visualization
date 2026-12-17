@@ -1,7 +1,7 @@
 # ============================================================
 # NP HOLYGRAIL API - MINIMAL STARTER BACKEND
 # ============================================================
-from fastapi import FastAPI, HTTPException, Query, Response, Path
+from fastapi import FastAPI, HTTPException, Query, Response, Path, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import ORJSONResponse
 from psycopg2.pool import ThreadedConnectionPool
@@ -96,7 +96,35 @@ app.add_middleware(
 @app.on_event("shutdown")
 def shutdown():
     db_pool.closeall()
- 
+
+# ============================================================
+# PRE-BAKED STATIC CACHE SERVING
+# ============================================================
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static_cache")
+
+def serve_cached_file(request: Request, filename: str, media_type: str):
+    raw_path = os.path.join(CACHE_DIR, filename)
+    gz_path = raw_path + ".gz"
+    accept_enc = request.headers.get("accept-encoding", "").lower()
+
+    if "gzip" in accept_enc and os.path.exists(gz_path):
+        return FileResponse(
+            path=gz_path,
+            media_type=media_type,
+            headers={
+                "Content-Encoding": "gzip",
+                "Vary": "Accept-Encoding",
+                "Cache-Control": "public, max-age=86400",
+            },
+        )
+    if os.path.exists(raw_path):
+        return FileResponse(
+            path=raw_path,
+            media_type=media_type,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+    return None
+    
 # ============================================================
 # BASIC HEALTH CHECK
 # ============================================================
@@ -134,8 +162,12 @@ def db_test():
 # INITIAL VIEW INFORMATION
 # ============================================================
 @app.get("/initial-view")
-def get_initial_view():
+def get_initial_view(request: Request):
+    cached = serve_cached_file(request, "initial_view.json", "application/json")
+    if cached:
+        return cached
     conn = None
+    
     try:
         conn = get_db_conn()
         cur = conn.cursor()
@@ -345,7 +377,10 @@ def get_cluster_stats(cluster_id: int):
 # GET ALL TIER 4 CENTROIDS (For Global 2D Point Sprites)
 # ============================================================
 @app.get("/tier4/centroids")
-def get_all_centroids():
+def get_all_centroids(request: Request):
+    cached = serve_cached_file(request, "centroids.msgpack", "application/x-msgpack")
+    if cached:
+        return cached
     conn = None
 
     try:
@@ -435,11 +470,17 @@ def pad_bytes(b: bytes) -> bytes:
  
 @app.get("/region-meshes-bin")
 def get_region_meshes_bin(
+    request: Request,
     x: float, y: float, z: float,
     radius: float = Query(20.0, gt=0),
     limit: int = Query(500, ge=1, le=500000),
     tier: int = Query(2, ge=1, le=2)
 ):
+    is_global_load = radius >= 100000 or (x == 0 and y == 0 and z == 0 and radius > 50000)
+    if is_global_load and tier == 2 and limit >= 500000:
+        cached = serve_cached_file(request, "region_meshes_global_tier2.bin", "application/octet-stream")
+        if cached:
+            return cached
     conn = None
 
     try:
@@ -577,7 +618,10 @@ def get_global_points_bin():
 # SINGLETON BILLBOARDS (BINARY STREAM)
 # ============================================================
 @app.get("/compounds/singletons-bin")
-def get_singletons_bin():
+def get_singletons_bin(request: Request):
+    cached = serve_cached_file(request, "singletons.bin", "application/octet-stream")
+    if cached:
+        return cached
     conn = None
 
     try:
@@ -664,7 +708,10 @@ class SearchFilters(BaseModel):
 # GLOBAL SEARCH: GET BOUNDS
 # ============================================================
 @app.get("/search/bounds")
-def get_search_bounds():
+def get_search_bounds(request: Request):
+    cached = serve_cached_file(request, "bounds.json", "application/json")
+    if cached:
+        return cached
     conn = None
     try:
         conn = get_db_conn()

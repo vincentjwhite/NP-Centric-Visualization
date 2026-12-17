@@ -192,7 +192,7 @@ export default function MetadataPanel({
                 
                 {/* 2. KNN CHART & METRICS */}
                 <div className="section-container knn-section">
-                    <h4 className="section-title">KNN Neighbors</h4>
+                    <h4 className="section-title">KNN Neighbors & Similarity Reports</h4>
                     {neighborsList.length > 0 ? (
                         <ul className="knn-list">
                             {neighborsList.map((neighbor, idx) => (
@@ -237,15 +237,6 @@ export default function MetadataPanel({
                             ? (clampK(neighborCount) > 50 ? "Scanning Global Matrix..." : "Generating Similarity Report...")
                             : `Global Top-${clampK(neighborCount)} Similarity Report`}
                     </button>
-                        
-                    <h5 className="subsection-title" style={{marginTop: "20px"}}>Cluster Metrics</h5>
-                    <DetailRow label="Worst Edge Error" value={compound['worst_edge_error']} />
-                    <DetailRow label="Cluster Stress" value={compound['cluster_stress']} />
-                    <DetailRow label="Cluster RMSD" value={compound['cluster_rmsd']} />
-                    <DetailRow label="Edges Within 5%" value={compound['cluster_edges_within_5pct']} />
-                    <DetailRow label="Edges Within 10%" value={compound['cluster_edges_within_10pct']} />
-                    <DetailRow label="Edges Within 20%" value={compound['cluster_edges_within_20pct']} />
-                    <DetailRow label="Edges Over 20%" value={compound['cluster_edges_over_20pct']} />
                 </div>
                 
                 <div className="divider" />

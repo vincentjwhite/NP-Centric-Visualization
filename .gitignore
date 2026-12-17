@@ -1,17 +1,19 @@
-# Large datasets, fingerprints, and pickled artifacts
+# Large datasets, fingerprints, pickled artifacts, and pre-baked API cache
 *.h5
 *.pkl
 *.csv
 *.parquet
 *.npy
 *.npz
+static_cache/
 
-# Python & virtual environments
+# Python, Jupyter & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
 .pytest_cache/
+.ipynb_checkpoints/
 .venv/
 venv/
 env/
