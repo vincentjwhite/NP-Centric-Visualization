@@ -5,8 +5,10 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || "http://127.0.0.1:8000";
 
 export default function ClusterRenderer({ onClusterClick, onLoaded, faded, focusedClusterId, searchActive }) {
     const instanceMap = useRef(new Map());
-    const clusterToInstanceMap = useRef(new Map()); 
+    const clusterToInstanceMap = useRef(new Map());
     const hiddenInstanceIdRef = useRef(null);
+    const onLoadedRef = useRef(onLoaded);
+    onLoadedRef.current = onLoaded;
 
     const batchMesh = useMemo(() => {
         const mat = new THREE.MeshMatcapMaterial({ vertexColors: true, side: THREE.FrontSide });
@@ -62,7 +64,7 @@ export default function ClusterRenderer({ onClusterClick, onLoaded, faded, focus
     }, [focusedClusterId, batchMesh]);
 
 
-    useEffect(() => {
+useEffect(() => {
         let isCancelled = false;
         async function fetchTheEntireUniverse() {
             try {
@@ -70,13 +72,13 @@ export default function ClusterRenderer({ onClusterClick, onLoaded, faded, focus
 
                 const response = await fetch(url);
                 if (!response.ok || isCancelled) {
-                    if (onLoaded && !isCancelled) onLoaded();
+                    if (!isCancelled) onLoadedRef.current?.();
                     return;
                 }
 
                 const buffer = await response.arrayBuffer();
                 if (buffer.byteLength < 4) {
-                    if (onLoaded && !isCancelled) onLoaded();
+                    if (!isCancelled) onLoadedRef.current?.();
                     return;
                 }
 
@@ -111,10 +113,10 @@ export default function ClusterRenderer({ onClusterClick, onLoaded, faded, focus
                     try {
                         const geometryId = batchMesh.addGeometry(geom);
                         const instanceId = batchMesh.addInstance(geometryId);
-                        
+
                         instanceMap.current.set(instanceId, cluster_id);
-                        clusterToInstanceMap.current.set(cluster_id, instanceId); 
-                        
+                        clusterToInstanceMap.current.set(cluster_id, instanceId);
+
                         addedNewGeometry = true;
                     } catch (e) {
                         geom.dispose();
@@ -127,14 +129,13 @@ export default function ClusterRenderer({ onClusterClick, onLoaded, faded, focus
                     batchMesh.computeBoundingBox();
                     batchMesh.computeBoundingSphere();
                 }
-                if (onLoaded && !isCancelled) onLoaded();
+                if (!isCancelled) onLoadedRef.current?.();
             } catch (err) {
-                if (onLoaded && !isCancelled) onLoaded();
+                if (!isCancelled) onLoadedRef.current?.();
             }
         }
         fetchTheEntireUniverse();
         return () => { isCancelled = true; };
-
     }, [batchMesh]);
 
     const handleClick = (e) => {
